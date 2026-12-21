@@ -1,0 +1,13 @@
+{
+  "claim_type": "motor",
+  "incident_date": "2026-11-12",
+  "amount_claimed_inr": 56300,
+  "amount_on_bill_or_estimate_inr": 52300,
+  "documents_missing": ["Police report (FIR)"],
+  "points_for_the_handler": [
+    "The customer requests Rs 52,300 for vehicle repairs plus Rs 4,000 for first aid paid for the injured rider.",
+    "A third party was injured and the rider's scooter was damaged, so an FIR is required.",
+    "The garage estimate supports only the repair amount; verify evidence for the first-aid expense and policy coverage."
+  ],
+  "one_line_summary": "Motor claim for Rs 56,300 including third-party first aid; garage estimate Rs 52,300 and FIR not listed."
+}

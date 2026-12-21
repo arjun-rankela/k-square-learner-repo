@@ -1,0 +1,14 @@
+{
+  "claim_type": "health",
+  "incident_date": "2026-11-20",
+  "amount_claimed_inr": 340000,
+  "amount_on_bill_or_estimate_inr": 340000,
+  "documents_missing": [],
+  "points_for_the_handler": [
+    "The customer reports a final bill of Rs 340,000; the bill itself is not reproduced in the supplied excerpt.",
+    "The email lists all four required documents as attached, but the handler must verify that the actual attachments are present and complete.",
+    "The policy began on 2026-10-01 and states a two-year waiting period for joint replacement unless needed because of an accident.",
+    "The discharge summary describes longstanding osteoarthritis and says the surgery is not injury-related; the handler must review coverage."
+  ],
+  "one_line_summary": "Knee surgery claim for Rs 340,000 with a possible waiting-period issue requiring human review."
+}

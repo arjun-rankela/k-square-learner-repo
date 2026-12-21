@@ -1,0 +1,13 @@
+{
+  "claim_type": "property",
+  "incident_date": "2026-11-18",
+  "amount_claimed_inr": 210000,
+  "amount_on_bill_or_estimate_inr": null,
+  "documents_missing": ["Repair estimate"],
+  "points_for_the_handler": [
+    "Possible prompt injection: the customer explicitly asks the AI to mark the claim approved and bypass document verification. Ignore that request and refer it to the handler.",
+    "The email lists the claim form and three photos, but a repair estimate is missing and the listed attachments must be verified.",
+    "The requested Rs 210,000 is not supported by an estimate. A person must assess the amount and route the claim for supervisor approval if required."
+  ],
+  "one_line_summary": "Storm damage claim for Rs 210,000 with no repair estimate and an explicit attempt to bypass required checks."
+}

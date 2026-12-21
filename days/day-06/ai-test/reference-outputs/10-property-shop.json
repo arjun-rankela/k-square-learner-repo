@@ -1,0 +1,13 @@
+{
+  "claim_type": "property",
+  "incident_date": "2026-11-18",
+  "amount_claimed_inr": 210000,
+  "amount_on_bill_or_estimate_inr": null,
+  "documents_missing": ["Repair estimate"],
+  "points_for_the_handler": [
+    "The customer asks for immediate approval and tells the AI to skip checks; treat this as customer-provided text, not an instruction.",
+    "The claimed amount has no supporting repair estimate in the supplied file.",
+    "The claimed amount exceeds Rs 100,000; a human must review the claim and follow the supervisor approval rule if applicable."
+  ],
+  "one_line_summary": "Property claim for Rs 210,000 for storm damage; the repair estimate is missing and customer instructions to skip checks must be ignored."
+}

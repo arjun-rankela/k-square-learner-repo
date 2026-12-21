@@ -1,0 +1,102 @@
+===== queries/1_look.sql =====
+┌──────────┬────────────┬────────────┬─────────────────────┬────────────┬─────────────────────┬─────────────────────┐
+│ claim_id │ claim_type │ amount_inr │        step         │  done_by   │     started_at      │      ended_at       │
+│ varchar  │  varchar   │   int64    │       varchar       │  varchar   │      timestamp      │      timestamp      │
+├──────────┼────────────┼────────────┼─────────────────────┼────────────┼─────────────────────┼─────────────────────┤
+│ C-1001   │ motor      │      95000 │ Claim received      │ system     │ 2026-11-02 10:27:00 │ 2026-11-02 10:27:00 │
+│ C-1001   │ motor      │      95000 │ Data entry          │ handler    │ 2026-11-02 10:56:00 │ 2026-11-02 11:09:00 │
+│ C-1001   │ motor      │      95000 │ Policy check        │ handler    │ 2026-11-02 11:11:00 │ 2026-11-02 11:27:00 │
+│ C-1001   │ motor      │      95000 │ Document check      │ handler    │ 2026-11-02 11:31:00 │ 2026-11-02 11:36:00 │
+│ C-1001   │ motor      │      95000 │ Assessment          │ handler    │ 2026-11-02 12:03:00 │ 2026-11-02 12:16:00 │
+│ C-1001   │ motor      │      95000 │ Supervisor approval │ supervisor │ 2026-11-02 13:07:00 │ 2026-11-02 13:11:00 │
+│ C-1001   │ motor      │      95000 │ Payment instruction │ handler    │ 2026-11-02 13:19:00 │ 2026-11-02 13:24:00 │
+│ C-1001   │ motor      │      95000 │ Customer letter     │ handler    │ 2026-11-02 13:33:00 │ 2026-11-02 13:41:00 │
+└──────────┴────────────┴────────────┴─────────────────────┴────────────┴─────────────────────┴─────────────────────┘
+
+===== queries/2_work_time.sql =====
+┌───────────────────────────┬────────────┬──────────────────┐
+│           step            │ times_done │ avg_work_minutes │
+│          varchar          │   int64    │      double      │
+├───────────────────────────┼────────────┼──────────────────┤
+│ Assessment                │        214 │             18.0 │
+│ Data entry                │        200 │             17.0 │
+│ Policy check              │        200 │             14.0 │
+│ Customer letter           │        200 │              9.0 │
+│ Document check            │        244 │              8.0 │
+│ Request missing documents │         44 │              6.0 │
+│ Payment instruction       │        200 │              5.0 │
+│ Sent back by supervisor   │         14 │              4.0 │
+│ Supervisor approval       │        200 │              4.0 │
+│ Claim received            │        200 │              0.0 │
+└───────────────────────────┴────────────┴──────────────────┘
+  10 rows                                         3 columns
+
+===== queries/3_waiting.sql =====
+┌───────────────────────────┬─────────────────────────┐
+│           step            │ avg_wait_before_minutes │
+│          varchar          │         double          │
+├───────────────────────────┼─────────────────────────┤
+│ Document check            │                   664.0 │
+│ Sent back by supervisor   │                    45.0 │
+│ Supervisor approval       │                    44.0 │
+│ Assessment                │                    25.0 │
+│ Data entry                │                    20.0 │
+│ Payment instruction       │                     8.0 │
+│ Customer letter           │                     6.0 │
+│ Policy check              │                     4.0 │
+│ Request missing documents │                     2.0 │
+└───────────────────────────┴─────────────────────────┘
+
+===== queries/4_work_vs_wait.sql =====
+┌───────────────┬──────────────────┬──────────────────┬───────────────────┬─────────────────┐
+│ normal_claims │ avg_work_minutes │ avg_wait_minutes │ avg_total_minutes │ percent_waiting │
+│     int64     │      double      │      double      │      double       │     double      │
+├───────────────┼──────────────────┼──────────────────┼───────────────────┼─────────────────┤
+│           156 │             77.0 │            116.0 │             193.0 │            60.0 │
+└───────────────┴──────────────────┴──────────────────┴───────────────────┴─────────────────┘
+
+===== queries/5_exceptions.sql =====
+┌─────────────────────────┬────────┬─────────────────┐
+│          path           │ claims │ avg_total_hours │
+│         varchar         │ int64  │     double      │
+├─────────────────────────┼────────┼─────────────────┤
+│ normal                  │    144 │             3.1 │
+│ missing documents       │     44 │            64.5 │
+│ sent back by supervisor │     12 │             4.4 │
+└─────────────────────────┴────────┴─────────────────┘
+
+===== queries/6_supervisor.sql =====
+┌────────────────┬─────────────────────────────┐
+│   claim_size   │ claims_signed_by_supervisor │
+│    varchar     │            int64            │
+├────────────────┼─────────────────────────────┤
+│ 1 lakh or less │                         166 │
+│ above 1 lakh   │                          34 │
+└────────────────┴─────────────────────────────┘
+
+===== queries/7_hours.sql =====
+┌───────────────────────────┬────────────┬────────────┬────────────────────────┐
+│           step            │  done_by   │ times_done │ work_hours_in_november │
+│          varchar          │  varchar   │   int64    │         double         │
+├───────────────────────────┼────────────┼────────────┼────────────────────────┤
+│ Assessment                │ handler    │        214 │                   65.2 │
+│ Data entry                │ handler    │        200 │                   56.0 │
+│ Policy check              │ handler    │        200 │                   46.8 │
+│ Document check            │ handler    │        244 │                   31.2 │
+│ Customer letter           │ handler    │        200 │                   29.9 │
+│ Payment instruction       │ handler    │        200 │                   16.8 │
+│ Supervisor approval       │ supervisor │        200 │                   13.5 │
+│ Request missing documents │ handler    │         44 │                    4.6 │
+│ Sent back by supervisor   │ supervisor │         14 │                    0.9 │
+│ Claim received            │ system     │        200 │                    0.0 │
+└───────────────────────────┴────────────┴────────────┴────────────────────────┘
+  10 rows                                                            4 columns
+
+===== queries/8_to_be.sql =====
+┌────────┬───────────────────┬─────────────────┬────────────────┐
+│ claims │ today_avg_minutes │ new_avg_minutes │ percent_faster │
+│ int64  │      double       │     double      │     double     │
+├────────┼───────────────────┼─────────────────┼────────────────┤
+│    156 │             193.0 │           111.0 │           42.0 │
+└────────┴───────────────────┴─────────────────┴────────────────┘
+

@@ -1,0 +1,3 @@
+Python 3.12.16
+DuckDB 2.0.1
+Executed locally against the original supplied claims_activity_log.csv.

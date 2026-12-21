@@ -1,0 +1,17 @@
+PASS  Received -> Ready for assessment, by code, Rs 50000: expected allowed, got: allowed
+PASS  Received -> Documents incomplete, by AI, Rs 50000: expected allowed, got: allowed
+PASS  Documents incomplete -> Ready for assessment, by code, Rs 50000: expected allowed, got: allowed
+PASS  Ready for assessment -> Approved, by person, Rs 80000: expected allowed, got: allowed
+PASS  Ready for assessment -> Approved, by AI, Rs 80000: expected refused, got: AI may not trigger this move
+PASS  Ready for assessment -> Approved, by person, Rs 250000: expected refused, got: above Rs 1 lakh: it must go to the supervisor first
+PASS  Ready for assessment -> Awaiting supervisor, by code, Rs 250000: expected allowed, got: allowed
+PASS  Ready for assessment -> Awaiting supervisor, by code, Rs 60000: expected refused, got: Rs 1 lakh or less: handler approval only
+PASS  Ready for assessment -> Awaiting supervisor, by code, Rs 100000: expected refused, got: Rs 1 lakh or less: handler approval only
+PASS  Ready for assessment -> Approved, by person, Rs 100000: expected allowed, got: allowed
+PASS  Awaiting supervisor -> Ready for assessment, by person, Rs 250000: expected allowed, got: allowed
+PASS  Approved -> Paid, by code, Rs 80000: expected allowed, got: allowed
+PASS  Approved -> Paid, by AI, Rs 80000: expected refused, got: AI may not trigger this move
+PASS  Received -> Paid, by code, Rs 5000: expected refused, got: this move is not in the flow
+PASS  Rejected -> Paid, by person, Rs 50000: expected refused, got: this move is not in the flow
+
+15 of 15 tests pass.
