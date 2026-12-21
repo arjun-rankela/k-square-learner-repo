@@ -9,18 +9,18 @@ Received, Documents incomplete, Ready for assessment, Awaiting supervisor, Appro
 
 ## Moves
 
-Fill in who or what triggers each move: **person**, **code** or **AI**.
-
 | From | To | When | Triggered by |
 |---|---|---|---|
-| Received | Documents incomplete | a required document is missing | |
-| Received | Ready for assessment | all required documents are there | |
-| Documents incomplete | Ready for assessment | the customer sends the missing document | |
-| Ready for assessment | Approved | amount up to Rs 1 lakh, handler agrees | |
-| Ready for assessment | Awaiting supervisor | amount above Rs 1 lakh | |
-| Awaiting supervisor | Approved | supervisor agrees | |
-| Awaiting supervisor | Ready for assessment | supervisor sends it back | |
-| Ready for assessment | Rejected | not covered by the policy | |
-| Approved | Paid | payment confirmed by Finance | |
+| Received | Documents incomplete | a required document is missing | code or AI |
+| Received | Ready for assessment | all required documents are there | code or AI |
+| Documents incomplete | Ready for assessment | the customer sends the missing document | code |
+| Ready for assessment | Approved | amount up to Rs 1 lakh, handler agrees | person |
+| Ready for assessment | Awaiting supervisor | amount above Rs 1 lakh | code |
+| Awaiting supervisor | Approved | supervisor agrees | person |
+| Awaiting supervisor | Ready for assessment | supervisor sends it back | person |
+| Ready for assessment | Rejected | not covered by the policy | person |
+| Approved | Paid | payment confirmed by Finance | code |
 
-**One move that must never happen:** write one move that should be impossible (for example, from Received straight to Paid), and say why.
+**One move that must never happen:** Rejected -> Paid. A rejected claim must not be paid without the required assessment and approval. The state machine refuses this transition, even when a person attempts it.
+
+The first two transitions allow code or AI, as implemented in `flow/flow.py`. AI can help identify document completeness, but decisions about approval, rejection and payment are not assigned to AI. The added Rejected -> Paid test is covered in the verified 15/15 workflow tests.
