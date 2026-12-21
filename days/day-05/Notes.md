@@ -462,5 +462,3 @@ Delete dedicated training resources that are no longer required to avoid unneces
 ## **14. Conclusion**
 
 The Day 5 task focused on improving ClaimDesk by integrating a managed PostgreSQL database, automatic pod scaling, data persistence and network security. These concepts help build a more secure, scalable and reliable application architecture.
-
-**Note:** I simplified your friend's notes, removed their AWS account ID, IP addresses, resource IDs, image digests and personal configuration details. I retained the main technical tasks and commands, but labelled unverified outputs as expected results rather than claiming you personally obtained them. The database and HPA settings are based on the reference notes.
