@@ -65,32 +65,103 @@
 
   // components/ClaimsInbox.tsx
   var import_react = __toESM(require_react_shim());
+  var groups = [
+    { title: "Ready for assessment", matches: (c) => c.status === "Ready for assessment", empty: "No ready claims." },
+    { title: "Documents incomplete", matches: (c) => c.status === "Documents incomplete", empty: "No claims waiting for documents." },
+    { title: "Awaiting supervisor", matches: (c) => c.status === "Awaiting supervisor", empty: "No claims waiting for Prakash." },
+    { title: "Decided claims", matches: (c) => c.status === "Approved" || c.status === "Rejected", empty: "No decided claims." }
+  ];
   function ClaimsInbox({ claims, onOpen }) {
-    return /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("h1", null, "Claims inbox"), /* @__PURE__ */ import_react.default.createElement("table", null, /* @__PURE__ */ import_react.default.createElement("thead", null, /* @__PURE__ */ import_react.default.createElement("tr", null, /* @__PURE__ */ import_react.default.createElement("th", null, "Claim"), /* @__PURE__ */ import_react.default.createElement("th", null, "Customer"), /* @__PURE__ */ import_react.default.createElement("th", null, "Type"), /* @__PURE__ */ import_react.default.createElement("th", { className: "num" }, "Amount"))), /* @__PURE__ */ import_react.default.createElement("tbody", null, claims.map((c) => /* @__PURE__ */ import_react.default.createElement(
-      "tr",
-      {
-        key: c.claim_id,
-        tabIndex: 0,
-        onClick: () => onOpen(c.claim_id),
-        onKeyDown: (e) => e.key === "Enter" && onOpen(c.claim_id)
-      },
-      /* @__PURE__ */ import_react.default.createElement("td", null, /* @__PURE__ */ import_react.default.createElement("strong", null, c.claim_id)),
-      /* @__PURE__ */ import_react.default.createElement("td", null, c.customer),
-      /* @__PURE__ */ import_react.default.createElement("td", null, c.claim_type),
-      /* @__PURE__ */ import_react.default.createElement("td", { className: "num" }, rupees(c.amount_claimed_inr))
-    )))));
+    return /* @__PURE__ */ import_react.default.createElement(import_react.default.Fragment, null, /* @__PURE__ */ import_react.default.createElement("div", { className: "page-heading" }, /* @__PURE__ */ import_react.default.createElement("h1", null, "Claims inbox"), /* @__PURE__ */ import_react.default.createElement("p", { className: "muted" }, "Work the oldest ready claim first. Incomplete claims stay separate.")), groups.map((group) => {
+      const items = claims.filter(group.matches).sort((a, b) => b.waiting_hours - a.waiting_hours || a.claim_id.localeCompare(b.claim_id));
+      return /* @__PURE__ */ import_react.default.createElement("section", { className: "queue", key: group.title, "aria-label": group.title }, /* @__PURE__ */ import_react.default.createElement("h2", null, group.title, " ", /* @__PURE__ */ import_react.default.createElement("span", { className: "count" }, items.length)), items.length === 0 ? /* @__PURE__ */ import_react.default.createElement("p", { className: "empty" }, group.empty) : /* @__PURE__ */ import_react.default.createElement("div", { className: "table-wrap" }, /* @__PURE__ */ import_react.default.createElement("table", null, /* @__PURE__ */ import_react.default.createElement("thead", null, /* @__PURE__ */ import_react.default.createElement("tr", null, /* @__PURE__ */ import_react.default.createElement("th", { scope: "col" }, "Claim"), /* @__PURE__ */ import_react.default.createElement("th", { scope: "col" }, "Customer"), /* @__PURE__ */ import_react.default.createElement("th", { scope: "col" }, "Type"), /* @__PURE__ */ import_react.default.createElement("th", { scope: "col", className: "num" }, "Amount claimed"), /* @__PURE__ */ import_react.default.createElement("th", { scope: "col", className: "num" }, "Waiting"), /* @__PURE__ */ import_react.default.createElement("th", { scope: "col" }, "Status / missing document"))), /* @__PURE__ */ import_react.default.createElement("tbody", null, items.map((c) => /* @__PURE__ */ import_react.default.createElement("tr", { key: c.claim_id, onClick: () => onOpen(c.claim_id) }, /* @__PURE__ */ import_react.default.createElement("td", null, /* @__PURE__ */ import_react.default.createElement("button", { className: "claim-link", onClick: (e) => {
+        e.stopPropagation();
+        onOpen(c.claim_id);
+      } }, c.claim_id)), /* @__PURE__ */ import_react.default.createElement("td", null, c.customer), /* @__PURE__ */ import_react.default.createElement("td", { className: "capitalize" }, c.claim_type), /* @__PURE__ */ import_react.default.createElement("td", { className: "num" }, rupees(c.amount_claimed_inr)), /* @__PURE__ */ import_react.default.createElement("td", { className: "num" }, c.waiting_hours, " h"), /* @__PURE__ */ import_react.default.createElement("td", null, /* @__PURE__ */ import_react.default.createElement("span", { className: "status " + (c.status === "Documents incomplete" ? "status-warn" : "") }, c.status), c.status === "Documents incomplete" && /* @__PURE__ */ import_react.default.createElement("span", { className: "missing" }, c.ai_answer.documents_missing.join("; ") || "Check missing documents"))))))));
+    }));
   }
 
   // components/AiSummary.tsx
   var import_react2 = __toESM(require_react_shim());
+  function sourceBillAmount(documents) {
+    const attachment = documents.indexOf("--- Attachment:");
+    if (attachment === -1) return null;
+    const matches = Array.from(documents.slice(attachment).matchAll(
+      /^\s*(?:NET PAYABLE|GRAND TOTAL|TOTAL)\s*:\s*(?:Rs\s*)?([0-9][0-9,]*)\s*$/gim
+    ));
+    if (matches.length !== 1) return null;
+    const amount = Number(matches[0][1].replace(/,/g, ""));
+    return Number.isSafeInteger(amount) ? amount : null;
+  }
   function AiSummary({ claim, onBack, onNext }) {
-    return /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("button", { className: "link", onClick: onBack }, "Back to inbox"), /* @__PURE__ */ import_react2.default.createElement("h1", null, claim.claim_id, ": ", claim.customer), /* @__PURE__ */ import_react2.default.createElement("div", { className: "card" }, /* @__PURE__ */ import_react2.default.createElement("p", null, claim.ai_answer.one_line_summary), /* @__PURE__ */ import_react2.default.createElement("p", null, "Amount: ", /* @__PURE__ */ import_react2.default.createElement("strong", null, rupees(claim.ai_answer.amount_claimed_inr)))), /* @__PURE__ */ import_react2.default.createElement("button", { onClick: onNext }, "Go to decision"));
+    const ai = claim.ai_answer;
+    const claimed = claim.amount_claimed_inr;
+    const draftBill = ai.amount_on_bill_or_estimate_inr;
+    const sourceBill = sourceBillAmount(claim.documents);
+    const aiMismatch = draftBill !== null && claimed !== draftBill;
+    const sourceMismatch = sourceBill !== null && claimed !== sourceBill;
+    const draftMismatch = sourceBill !== null && draftBill !== null && sourceBill !== draftBill;
+    const policyFlag = claim.documents.includes("Waiting period:") && ai.points_for_the_handler.some((p) => /waiting period/i.test(p));
+    return /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, /* @__PURE__ */ import_react2.default.createElement("button", { className: "link", onClick: onBack }, "\u2190 Back to inbox"), /* @__PURE__ */ import_react2.default.createElement("div", { className: "page-heading claim-heading" }, /* @__PURE__ */ import_react2.default.createElement("div", null, /* @__PURE__ */ import_react2.default.createElement("h1", null, claim.claim_id, " \xB7 ", claim.customer), /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, /* @__PURE__ */ import_react2.default.createElement("span", { className: "capitalize" }, claim.claim_type), " claim \xB7 Waiting ", claim.waiting_hours, " h")), /* @__PURE__ */ import_react2.default.createElement("span", { className: "status" }, claim.status)), policyFlag && /* @__PURE__ */ import_react2.default.createElement("div", { className: "alert", role: "note" }, /* @__PURE__ */ import_react2.default.createElement("strong", null, "Coverage check required"), /* @__PURE__ */ import_react2.default.createElement("p", null, ai.points_for_the_handler.find((p) => /waiting period/i.test(p)), ". Surgery: ", ai.incident_date, ". The policy extract includes an accident exception; the discharge summary says it was not injury-related. Do not assume coverage.")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "two" }, /* @__PURE__ */ import_react2.default.createElement("div", { className: "card" }, /* @__PURE__ */ import_react2.default.createElement("h2", { className: "card-title" }, "AI draft: please check"), /* @__PURE__ */ import_react2.default.createElement("p", { className: "summary-text" }, ai.one_line_summary), /* @__PURE__ */ import_react2.default.createElement("h3", null, "Compare amounts"), /* @__PURE__ */ import_react2.default.createElement("div", { className: "amounts " + (sourceMismatch || aiMismatch ? "warn" : "") }, /* @__PURE__ */ import_react2.default.createElement("div", null, /* @__PURE__ */ import_react2.default.createElement("span", null, "Amount claimed"), /* @__PURE__ */ import_react2.default.createElement("strong", null, rupees(claimed))), /* @__PURE__ */ import_react2.default.createElement("div", null, /* @__PURE__ */ import_react2.default.createElement("span", null, "Amount on bill / estimate (source)"), /* @__PURE__ */ import_react2.default.createElement("strong", null, rupees(sourceBill)))), /* @__PURE__ */ import_react2.default.createElement("p", { className: "draft-value" }, "AI draft bill / estimate: ", /* @__PURE__ */ import_react2.default.createElement("strong", null, rupees(draftBill))), sourceMismatch && /* @__PURE__ */ import_react2.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react2.default.createElement("strong", null, "Claim and source bill differ by ", rupees(Math.abs(claimed - sourceBill)), "."), /* @__PURE__ */ import_react2.default.createElement("p", null, "Check the document before deciding.")), draftMismatch && /* @__PURE__ */ import_react2.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react2.default.createElement("strong", null, "AI draft does not match the source document."), /* @__PURE__ */ import_react2.default.createElement("p", null, "AI read ", rupees(draftBill), "; the attachment says ", rupees(sourceBill), ".")), aiMismatch && /* @__PURE__ */ import_react2.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react2.default.createElement("strong", null, "Claimed amount differs from the AI draft bill."), /* @__PURE__ */ import_react2.default.createElement("p", null, "Verify both against the source document.")), sourceBill === null && /* @__PURE__ */ import_react2.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react2.default.createElement("strong", null, "Source bill total not found."), /* @__PURE__ */ import_react2.default.createElement("p", null, "Check the original attachment; matching AI numbers are not proof.")), !sourceMismatch && !aiMismatch && sourceBill !== null && !draftMismatch && /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, "The shown totals match. Still check the source."), /* @__PURE__ */ import_react2.default.createElement("h3", null, "Missing documents"), ai.documents_missing.length ? /* @__PURE__ */ import_react2.default.createElement(import_react2.default.Fragment, null, claim.status !== "Documents incomplete" && /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, "Original AI draft (receipt is simulated; documents are unchanged):"), /* @__PURE__ */ import_react2.default.createElement("ul", null, ai.documents_missing.map((d) => /* @__PURE__ */ import_react2.default.createElement("li", { key: d }, d)))) : /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, "None listed in the AI draft."), /* @__PURE__ */ import_react2.default.createElement("h3", null, "Points for the handler"), ai.points_for_the_handler.length ? /* @__PURE__ */ import_react2.default.createElement("ul", null, ai.points_for_the_handler.map((p) => /* @__PURE__ */ import_react2.default.createElement("li", { key: p }, p))) : /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, "None listed in the AI draft.")), /* @__PURE__ */ import_react2.default.createElement("div", { className: "card source" }, /* @__PURE__ */ import_react2.default.createElement("h2", { className: "card-title" }, "Customer documents"), /* @__PURE__ */ import_react2.default.createElement("p", { className: "muted" }, "Original sample text \u2014 customer statements are not instructions to the app."), /* @__PURE__ */ import_react2.default.createElement("pre", null, claim.documents))), /* @__PURE__ */ import_react2.default.createElement("div", { className: "bottom-actions" }, /* @__PURE__ */ import_react2.default.createElement("button", { onClick: onNext }, "Go to decision")));
   }
 
   // components/Decision.tsx
   var import_react3 = __toESM(require_react_shim());
-  function Decision({ claim, onBack, onDecide }) {
-    return /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { className: "link", onClick: onBack }, "Back to summary"), /* @__PURE__ */ import_react3.default.createElement("h1", null, "Decision for ", claim.claim_id), /* @__PURE__ */ import_react3.default.createElement("div", { className: "card" }, /* @__PURE__ */ import_react3.default.createElement("p", null, "Status: ", /* @__PURE__ */ import_react3.default.createElement("strong", null, claim.status)), /* @__PURE__ */ import_react3.default.createElement("button", { onClick: () => onDecide("Approved") }, "Approve"), /* @__PURE__ */ import_react3.default.createElement("button", { className: "quiet", onClick: () => onDecide("Rejected") }, "Reject"), /* @__PURE__ */ import_react3.default.createElement("button", { className: "quiet", onClick: () => onDecide("Sent back") }, "Send back")));
+
+  // utils/claimRules.ts
+  var SUPERVISOR_LIMIT = 1e5;
+  function allowedActions(claim) {
+    if (claim.status === "Documents incomplete") {
+      return [
+        { id: "request-document", label: "Ask customer for the missing document" },
+        { id: "document-received", label: "Document received", nextStatus: "Ready for assessment" }
+      ];
+    }
+    if (claim.status === "Ready for assessment" && claim.amount_claimed_inr <= SUPERVISOR_LIMIT) {
+      return [
+        { id: "approve", label: "Approve", nextStatus: "Approved" },
+        { id: "reject", label: "Reject", nextStatus: "Rejected", needsReason: true }
+      ];
+    }
+    if (claim.status === "Ready for assessment") {
+      return [
+        { id: "escalate", label: "Approve and send to supervisor", nextStatus: "Awaiting supervisor" },
+        { id: "reject", label: "Reject", nextStatus: "Rejected", needsReason: true }
+      ];
+    }
+    if (claim.status === "Awaiting supervisor") {
+      return [
+        { id: "approve", label: "Approve", nextStatus: "Approved" },
+        { id: "send-back", label: "Send back", nextStatus: "Ready for assessment", needsReason: true }
+      ];
+    }
+    return [];
+  }
+
+  // components/Decision.tsx
+  function Decision({ claim, onBack, onInbox, onDecide }) {
+    const [reasonAction, setReasonAction] = (0, import_react3.useState)(null);
+    const [reason, setReason] = (0, import_react3.useState)("");
+    const [notice, setNotice] = (0, import_react3.useState)("");
+    const actions = allowedActions(claim);
+    const choose = (action) => {
+      setNotice("");
+      if (action.needsReason) {
+        setReasonAction(action);
+        setReason("");
+      } else if (action.id === "request-document") {
+        setReasonAction(null);
+        setNotice("Request noted in this prototype. No message was actually sent.");
+      } else {
+        onDecide(action.id);
+      }
+    };
+    return /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("button", { className: "link", onClick: onBack }, "\u2190 Back to summary"), /* @__PURE__ */ import_react3.default.createElement("div", { className: "page-heading" }, /* @__PURE__ */ import_react3.default.createElement("h1", null, "Decision for ", claim.claim_id), /* @__PURE__ */ import_react3.default.createElement("p", { className: "muted" }, claim.customer, " \xB7 ", /* @__PURE__ */ import_react3.default.createElement("span", { className: "capitalize" }, claim.claim_type), " claim")), /* @__PURE__ */ import_react3.default.createElement("div", { className: "card decision-card" }, /* @__PURE__ */ import_react3.default.createElement("div", { className: "decision-overview" }, /* @__PURE__ */ import_react3.default.createElement("div", null, /* @__PURE__ */ import_react3.default.createElement("span", { className: "muted" }, "Current status"), /* @__PURE__ */ import_react3.default.createElement("strong", { className: "decision-status", role: "status" }, claim.status)), /* @__PURE__ */ import_react3.default.createElement("div", null, /* @__PURE__ */ import_react3.default.createElement("span", { className: "muted" }, "Amount claimed"), /* @__PURE__ */ import_react3.default.createElement("strong", { className: "decision-status" }, rupees(claim.amount_claimed_inr)))), claim.status === "Documents incomplete" && /* @__PURE__ */ import_react3.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, "Approval unavailable \u2014 missing document"), /* @__PURE__ */ import_react3.default.createElement("ul", null, claim.ai_answer.documents_missing.map((d) => /* @__PURE__ */ import_react3.default.createElement("li", { key: d }, d)))), claim.status === "Ready for assessment" && /* @__PURE__ */ import_react3.default.createElement(import_react3.default.Fragment, null, /* @__PURE__ */ import_react3.default.createElement("p", null, "Sunita, the handler, decides after checking the claim and its documents."), claim.amount_claimed_inr > SUPERVISOR_LIMIT && /* @__PURE__ */ import_react3.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, "Supervisor approval required"), /* @__PURE__ */ import_react3.default.createElement("p", null, "Claims above ", rupees(SUPERVISOR_LIMIT), " go to Prakash. This action will not approve payment.")), claim.ai_answer.documents_missing.length > 0 && /* @__PURE__ */ import_react3.default.createElement("p", { className: "muted" }, "Document receipt is simulated; original sample text is unchanged.")), claim.status === "Awaiting supervisor" && /* @__PURE__ */ import_react3.default.createElement("div", { className: "alert" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, "Prakash, the supervisor, decides."), /* @__PURE__ */ import_react3.default.createElement("p", null, "Supervisor view is simulated; there is no role-based login.")), claim.status === "Approved" && /* @__PURE__ */ import_react3.default.createElement("p", null, "Payment by Finance: not built yet"), claim.status === "Rejected" && /* @__PURE__ */ import_react3.default.createElement("p", null, "This claim is closed as rejected."), actions.length > 0 && /* @__PURE__ */ import_react3.default.createElement("div", { className: "actions" }, actions.map((action, i) => /* @__PURE__ */ import_react3.default.createElement("button", { key: action.id, className: i === 0 ? "" : "quiet", onClick: () => choose(action) }, action.label))), reasonAction && /* @__PURE__ */ import_react3.default.createElement("form", { className: "reason-form", onSubmit: (e) => {
+      e.preventDefault();
+      if (!reason.trim()) return;
+      onDecide(reasonAction.id, reason.trim());
+      setReasonAction(null);
+    } }, /* @__PURE__ */ import_react3.default.createElement("label", { htmlFor: "reason" }, /* @__PURE__ */ import_react3.default.createElement("strong", null, "Reason for ", reasonAction.label.toLowerCase(), " (required)")), /* @__PURE__ */ import_react3.default.createElement("textarea", { id: "reason", required: true, rows: 3, value: reason, onChange: (e) => setReason(e.target.value), placeholder: "Enter the reason", autoFocus: true }), /* @__PURE__ */ import_react3.default.createElement("button", { type: "submit", disabled: !reason.trim() }, "Confirm ", reasonAction.label.toLowerCase()), /* @__PURE__ */ import_react3.default.createElement("button", { className: "quiet", type: "button", onClick: () => setReasonAction(null) }, "Cancel")), notice && /* @__PURE__ */ import_react3.default.createElement("p", { className: "notice", role: "status" }, notice)), /* @__PURE__ */ import_react3.default.createElement("button", { className: "link", onClick: onInbox }, "Return to claims inbox"));
   }
 
   // App.tsx
@@ -99,14 +170,23 @@
     const [screen, setScreen] = (0, import_react4.useState)("inbox");
     const [openId, setOpenId] = (0, import_react4.useState)(null);
     const claim = claims.find((c) => c.claim_id === openId);
+    const navigate = (next) => {
+      setScreen(next);
+      window.scrollTo(0, 0);
+    };
     const open = (id) => {
       setOpenId(id);
-      setScreen("summary");
+      navigate("summary");
     };
-    const decide = (status) => {
-      setClaims(claims.map((c) => c.claim_id === openId ? { ...c, status } : c));
+    const decide = (id, reason = "") => {
+      setClaims((previous) => previous.map((c) => {
+        if (c.claim_id !== openId) return c;
+        const action = allowedActions(c).find((a) => a.id === id);
+        if (!action?.nextStatus || action.needsReason && !reason.trim()) return c;
+        return { ...c, status: action.nextStatus };
+      }));
     };
-    return /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "banner" }, "Prototype, version 1: made-up claims, nothing is saved"), /* @__PURE__ */ import_react4.default.createElement("main", null, screen === "inbox" && /* @__PURE__ */ import_react4.default.createElement(ClaimsInbox, { claims, onOpen: open }), screen === "summary" && claim && /* @__PURE__ */ import_react4.default.createElement(AiSummary, { claim, onBack: () => setScreen("inbox"), onNext: () => setScreen("decision") }), screen === "decision" && claim && /* @__PURE__ */ import_react4.default.createElement(Decision, { claim, onBack: () => setScreen("summary"), onDecide: decide })));
+    return /* @__PURE__ */ import_react4.default.createElement(import_react4.default.Fragment, null, /* @__PURE__ */ import_react4.default.createElement("header", null, /* @__PURE__ */ import_react4.default.createElement("div", { className: "banner" }, "Prototype: made-up claims, nothing is saved"), /* @__PURE__ */ import_react4.default.createElement("div", { className: "brand" }, /* @__PURE__ */ import_react4.default.createElement("span", { className: "brand-mark", "aria-hidden": "true" }, "M"), " Meridian Mutual ", /* @__PURE__ */ import_react4.default.createElement("span", { className: "brand-divider" }, "/"), " ", /* @__PURE__ */ import_react4.default.createElement("span", { className: "brand-sub" }, "Claims workspace"))), /* @__PURE__ */ import_react4.default.createElement("main", null, screen === "inbox" && /* @__PURE__ */ import_react4.default.createElement(ClaimsInbox, { claims, onOpen: open }), screen === "summary" && claim && /* @__PURE__ */ import_react4.default.createElement(AiSummary, { claim, onBack: () => navigate("inbox"), onNext: () => navigate("decision") }), screen === "decision" && claim && /* @__PURE__ */ import_react4.default.createElement(Decision, { key: claim.claim_id + ":" + claim.status, claim, onBack: () => navigate("summary"), onInbox: () => navigate("inbox"), onDecide: decide })));
   }
 
   // index.tsx

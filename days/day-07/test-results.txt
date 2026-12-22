@@ -1,0 +1,26 @@
+PASS: All 10 claims shown; 7 ready claims sorted oldest-first, C-1204 first.
+PASS: Three incomplete claims grouped with their missing documents; supervisor/decided groups present.
+PASS: C-1204 shows claimed, draft and source amounts, original bill, and mismatch warnings.
+PASS: C-1204 routes to Awaiting supervisor, never directly to Approved; grouped correctly.
+PASS: Supervisor Send back requires a non-blank reason and returns to Ready.
+PASS: Simulated supervisor can approve; terminal Approved status has no decision buttons.
+PASS: C-1201 can be approved by the handler alone.
+PASS: C-1210 cannot be approved; customer instruction is ignored and request is only simulated.
+PASS: Document received moves C-1210 to Ready; high-value supervisor rule still applies.
+PASS: Reject requires a non-blank reason; cancel leaves status unchanged; Rejected is terminal.
+PASS: C-1208 highlights policy waiting period and missing source bill.
+PASS: C-1202 mismatched AI amounts highlighted; C-1209 unreadable scanned total is not guessed.
+PASS: Reload resets in-memory changes; nothing is saved. Banner visible throughout.
+PASS: Mobile layout has no page-level horizontal overflow on all screens.
+PASS: No uncaught browser JavaScript errors.
+
+15 browser checks passed.
+PASS: Incomplete status overrides amount, even above the supervisor limit.
+PASS: Exact supervisor boundary: Rs 1,00,000 direct, Rs 1,00,001 escalated.
+PASS: All Reject and Send back actions require a reason; return is Ready.
+PASS: Terminal and unknown statuses fail closed.
+
+4 rule checks passed.
+
+PASS: Original task, handler card, report template and both claim data files unchanged; all three copies contain identical 10 sample claims.
+PASS: All three build-prompt blanks filled.

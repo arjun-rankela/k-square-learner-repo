@@ -3,38 +3,49 @@ import { CLAIMS, Claim } from './data/claims';
 import ClaimsInbox from './components/ClaimsInbox';
 import AiSummary from './components/AiSummary';
 import Decision from './components/Decision';
+import { allowedActions, ClaimAction } from './utils/claimRules';
 
 type Screen = 'inbox' | 'summary' | 'decision';
 
-// Version 1: a rough prototype, made quickly to show to Sunita.
-// It is NOT finished on purpose. Watching her use it tells us what is wrong.
 export default function App() {
-  // What the app remembers (its state)
   const [claims, setClaims] = useState<Claim[]>(CLAIMS);
   const [screen, setScreen] = useState<Screen>('inbox');
   const [openId, setOpenId] = useState<string | null>(null);
   const claim = claims.find((c) => c.claim_id === openId);
 
+  const navigate = (next: Screen) => {
+    setScreen(next);
+    window.scrollTo(0, 0);
+  };
   const open = (id: string) => {
     setOpenId(id);
-    setScreen('summary');
+    navigate('summary');
   };
 
-  // A button was clicked: only the open claim gets its new status
-  const decide = (status: string) => {
-    setClaims(claims.map((c) => (c.claim_id === openId ? { ...c, status } : c)));
+  // Re-check the same rules when advancing state. A reason is validated but
+  // not saved: only the status changes in this in-memory demonstration.
+  const decide = (id: ClaimAction['id'], reason = '') => {
+    setClaims((previous) => previous.map((c) => {
+      if (c.claim_id !== openId) return c;
+      const action = allowedActions(c).find((a) => a.id === id);
+      if (!action?.nextStatus || (action.needsReason && !reason.trim())) return c;
+      return { ...c, status: action.nextStatus };
+    }));
   };
 
   return (
     <>
-      <div className="banner">Prototype, version 1: made-up claims, nothing is saved</div>
+      <header>
+        <div className="banner">Prototype: made-up claims, nothing is saved</div>
+        <div className="brand"><span className="brand-mark" aria-hidden="true">M</span> Meridian Mutual <span className="brand-divider">/</span> <span className="brand-sub">Claims workspace</span></div>
+      </header>
       <main>
         {screen === 'inbox' && <ClaimsInbox claims={claims} onOpen={open} />}
         {screen === 'summary' && claim && (
-          <AiSummary claim={claim} onBack={() => setScreen('inbox')} onNext={() => setScreen('decision')} />
+          <AiSummary claim={claim} onBack={() => navigate('inbox')} onNext={() => navigate('decision')} />
         )}
         {screen === 'decision' && claim && (
-          <Decision claim={claim} onBack={() => setScreen('summary')} onDecide={decide} />
+          <Decision key={claim.claim_id + ':' + claim.status} claim={claim} onBack={() => navigate('summary')} onInbox={() => navigate('inbox')} onDecide={decide} />
         )}
       </main>
     </>
