@@ -1,15 +1,14 @@
 # Message to Farhan Ali, IT Manager
 
-Write a short message (8 to 12 lines) to Farhan about what you found. It should be easy to say yes to.
+Hi Farhan,
 
-**A good message:**
+Thanks for sharing the IT guide. I used it to test a read-only claim summary and found three differences that may reflect changes since the guide was written.
 
-- Starts with thanks, and what you were doing.
-- Gives each mismatch as a fact: what the guide says, what you saw, and how he can check it in one minute.
-- Does not blame anyone. Guides get old.
-- Asks one clear question for each mismatch.
-- Asks for nothing more than you need (read-only, a test copy, an end date).
+- FinPay's guide says rupees, but `grep MM-POL-23310 finance-drop/premiums_paid_2026-12-22.csv` shows 1845000, which appears to be paise (Rs 18,450). Can you confirm the CSV amount unit?
+- The guide says the policy dates match. `python3 pull_claim.py C-1208` shows 2021-10-01 in CustomerHub and 01/10/2026 in PolicyMaster. Can we agree to use PolicyMaster's start date?
+- The guide says 60 calls per minute. `python3 check_limit.py` returned 10 answers and five HTTP 429 refusals in each of two tests. What shared call limit should we plan around?
 
----
+Could we have read-only access to a test copy of the systems and the nightly file until 6 January 2027 while we build and verify the connection? No write access is needed.
 
-> _Your message here._
+Thanks for your help,  
+Arjun
